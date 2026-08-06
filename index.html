@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events at Your Doorstep | Elite India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <div class="main-bg"></div>
+    <div class="main-overlay"></div>
+
+    <!-- NAV -->
+    <nav class="elite-nav">
+        <div class="nav-container">
+            <div id="ui-back" class="nav-back hidden" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> BACK</div>
+            <div class="logo" onclick="location.reload()">EVENTS AT YOUR DOORSTEP</div>
+            <div class="nav-right">
+                <span class="ist-label">IST</span>
+                <span id="ist-clock">00:00:00</span>
+                <button id="nav-logout-btn" class="nav-logout hidden" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════ LANDING ══════════ -->
+    <section id="page-landing" class="page flex-center">
+        <div class="hero-text">
+            <p class="hero-tagline">India's Premier Event Platform</p>
+            <h1>Elite Indian Hosting.<br><span>Tradition Meets Technology.</span></h1>
+            <p class="hero-sub">Browse venues & managers freely. Register to book.</p>
+            <button class="btn-explore" onclick="navigateTo('page-browse')">
+                <i class="fa-solid fa-compass"></i> Explore Without Login
+            </button>
+        </div>
+        <div class="role-grid">
+            <div class="role-card" onclick="selectRole('client')">
+                <div class="role-icon"><i class="fa-solid fa-user-tie"></i></div>
+                <h3>Client</h3><span>Book & Hire</span>
+            </div>
+            <div class="role-card" onclick="selectRole('manager')">
+                <div class="role-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <h3>Manager</h3><span>Freelance Portfolio</span>
+            </div>
+            <div class="role-card" onclick="selectRole('owner')">
+                <div class="role-icon"><i class="fa-solid fa-building"></i></div>
+                <h3>Venue Owner</h3><span>Property Listing</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ PUBLIC BROWSE ══════════ -->
+    <section id="page-browse" class="page hidden">
+        <div class="browse-header">
+            <h2>Discover <span>India's Finest</span></h2>
+            <p>Browse freely. <a onclick="selectRole('client'); navigateTo('page-auth')" style="color:var(--gold);cursor:pointer">Login to book →</a></p>
+            <div class="browse-tabs">
+                <button class="tab-btn active" id="btab-mgr" onclick="browseTab('manager')">Event Managers</button>
+                <button class="tab-btn" id="btab-ven" onclick="browseTab('venue')">Venues</button>
+            </div>
+        </div>
+        <div id="browse-grid" class="market-grid"></div>
+    </section>
+
+    <!-- ══════════ AUTH ══════════ -->
+    <section id="page-auth" class="page flex-center hidden">
+        <div class="auth-card glass">
+            <div class="auth-role-badge" id="auth-role-display">Client Portal</div>
+            <h2 id="auth-title">Create Account</h2>
+            <div id="signup-fields">
+                <input type="text" id="reg-name" placeholder="Full Name" class="std-input">
+                <div class="phone-row">
+                    <select id="reg-isd" class="isd-select">
+                        <option value="+91">+91 (IN)</option>
+                        <option value="+1">+1 (US)</option>
+                        <option value="+44">+44 (UK)</option>
+                        <option value="+971">+971 (UAE)</option>
+                    </select>
+                    <input type="number" id="reg-phone" placeholder="10-Digit Number" class="std-input no-spin">
+                </div>
+            </div>
+            <input type="email" id="reg-email" placeholder="Email Address" class="std-input">
+            <div class="pass-wrapper">
+                <input type="password" id="reg-pass" placeholder="Password (8+ chars, 1 symbol)" class="std-input">
+                <i class="fa-regular fa-eye" id="eye-icon" onclick="togglePass()"></i>
+            </div>
+            <button class="btn-primary" id="btn-main" onclick="handleAuth()">Register</button>
+            <p class="toggle-text" id="auth-switch-text" onclick="toggleAuth()">Already have an account? <b>Login</b></p>
+            <p class="toggle-text hidden" id="forgot-link" onclick="triggerForgot()">Forgot Password?</p>
+        </div>
+    </section>
+
+    <!-- ══════════ CLIENT DASHBOARD ══════════ -->
+    <section id="dash-client" class="page hidden">
+        <div class="dash-header">
+            <h2>Welcome back, <span id="client-name">Guest</span></h2>
+            <p>Book event managers or browse stunning venues across India.</p>
+        </div>
+        <div class="tabs">
+            <button id="tab-mgr" class="tab-btn active" onclick="clientTab('manager')">Event Managers</button>
+            <button id="tab-own" class="tab-btn" onclick="clientTab('venue')">Venues</button>
+        </div>
+        <div id="market-grid" class="market-grid"></div>
+    </section>
+
+    <!-- ══════════ MANAGER DASHBOARD ══════════ -->
+    <section id="dash-manager" class="page hidden">
+        <div id="profile-publish-banner" class="publish-banner hidden"></div>
+        <div class="dash-header">
+            <h2>Manager Dashboard</h2>
+            <p>Set your availability, manage bookings & meet clients.</p>
+        </div>
+        <div class="manager-dash-grid">
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-sliders"></i> Availability Settings</h3>
+                <div class="avail-section">
+                    <label class="avail-label">Working Days</label>
+                    <div class="day-picker" id="day-picker">
+                        <button class="day-btn active" data-day="Mon">Mon</button>
+                        <button class="day-btn active" data-day="Tue">Tue</button>
+                        <button class="day-btn active" data-day="Wed">Wed</button>
+                        <button class="day-btn active" data-day="Thu">Thu</button>
+                        <button class="day-btn active" data-day="Fri">Fri</button>
+                        <button class="day-btn active" data-day="Sat">Sat</button>
+                        <button class="day-btn" data-day="Sun">Sun</button>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Working Hours</label>
+                    <div class="time-row">
+                        <div class="time-field"><span>From</span><input type="time" id="work-start" class="time-input" value="16:00"></div>
+                        <div class="time-field"><span>To</span><input type="time" id="work-end" class="time-input" value="22:00"></div>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Max Meetings Per Day</label>
+                    <div class="counter-row">
+                        <button class="counter-btn" onclick="adjustMax(-1)">−</button>
+                        <span id="max-meetings-val">4</span>
+                        <button class="counter-btn" onclick="adjustMax(1)">+</button>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Meeting Duration</label>
+                    <select class="std-input" id="meeting-duration">
+                        <option value="30">30 min</option>
+                        <option value="40" selected>40 min</option>
+                        <option value="45">45 min</option>
+                        <option value="60">60 min</option>
+                        <option value="90">90 min</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="saveManagerAvailability()"><i class="fa-solid fa-save"></i> Save Availability</button>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-calendar-days"></i> Today's Schedule</h3>
+                <div id="manager-schedule-view"><p class="empty-state">Save your availability to view time slots.</p></div>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-bell"></i> Meeting Requests</h3>
+                <div id="manager-requests"><p class="empty-state">No upcoming meetings.</p></div>
+            </div>
+
+            <div class="dash-panel glass portfolio-panel">
+                <h3><i class="fa-solid fa-images"></i> Portfolio Gallery</h3>
+                <p class="panel-sub">Upload photos of your past events. They appear on your public profile.</p>
+                <div class="upload-drop-zone" id="mgr-drop-zone"
+                     onclick="document.getElementById('mgr-file-input').click()"
+                     ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event,'manager')">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>Drag & drop photos here</p>
+                    <span>or click to browse · JPG, PNG, WEBP · Max 5MB each</span>
+                </div>
+                <input type="file" id="mgr-file-input" multiple accept="image/jpeg,image/png,image/webp"
+                       style="display:none" onchange="handleFileSelect(event,'manager')">
+                <div class="upload-progress hidden" id="mgr-upload-progress">
+                    <div class="progress-bar"><div class="progress-fill" id="mgr-progress-fill"></div></div>
+                    <span id="mgr-progress-label">Uploading...</span>
+                </div>
+                <div class="portfolio-grid" id="mgr-portfolio-grid"></div>
+                <div class="portfolio-stats" id="mgr-portfolio-stats"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ══════════ OWNER DASHBOARD ══════════ -->
+    <section id="dash-owner" class="page hidden">
+        <div id="owner-publish-banner" class="publish-banner hidden"></div>
+        <div class="dash-header">
+            <h2>Venue Owner Dashboard</h2>
+            <p>Set your venue's schedule, block dates and manage bookings.</p>
+        </div>
+        <div class="manager-dash-grid">
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-sliders"></i> Venue Availability</h3>
+                <div class="avail-section">
+                    <label class="avail-label">Open Days</label>
+                    <div class="day-picker" id="owner-day-picker">
+                        <button class="day-btn active" data-day="Mon">Mon</button>
+                        <button class="day-btn active" data-day="Tue">Tue</button>
+                        <button class="day-btn active" data-day="Wed">Wed</button>
+                        <button class="day-btn active" data-day="Thu">Thu</button>
+                        <button class="day-btn active" data-day="Fri">Fri</button>
+                        <button class="day-btn active" data-day="Sat">Sat</button>
+                        <button class="day-btn active" data-day="Sun">Sun</button>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Open Hours</label>
+                    <div class="time-row">
+                        <div class="time-field"><span>From</span><input type="time" id="owner-open-start" class="time-input" value="06:00"></div>
+                        <div class="time-field"><span>To</span><input type="time" id="owner-open-end" class="time-input" value="23:00"></div>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Max Bookings Per Day</label>
+                    <div class="counter-row">
+                        <button class="counter-btn" onclick="adjustOwnerMax(-1)">−</button>
+                        <span id="owner-max-val">6</span>
+                        <button class="counter-btn" onclick="adjustOwnerMax(1)">+</button>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="saveOwnerAvailability()"><i class="fa-solid fa-save"></i> Save Availability</button>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-ban"></i> Block a Date / Slot</h3>
+                <div class="avail-section">
+                    <label class="avail-label">Select Date</label>
+                    <input type="date" id="owner-block-date" class="std-input">
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Time Range</label>
+                    <div class="time-row">
+                        <div class="time-field"><span>From</span><select id="owner-block-from" class="time-input std-input"></select></div>
+                        <div class="time-field"><span>To</span><select id="owner-block-to" class="time-input std-input"></select></div>
+                    </div>
+                </div>
+                <div class="avail-section">
+                    <label class="avail-label">Reason (optional)</label>
+                    <input type="text" id="owner-block-reason" placeholder="e.g. Private event booked" class="std-input">
+                </div>
+                <button class="btn-primary" onclick="addOwnerBlock()"><i class="fa-solid fa-lock"></i> Block This Slot</button>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-calendar-days"></i> Today's Schedule</h3>
+                <div id="owner-schedule-view"><p class="empty-state">Save availability to see today's slots.</p></div>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-calendar-xmark"></i> Blocked Slots</h3>
+                <div id="owner-blocks-list"><p class="empty-state">No blocked slots yet.</p></div>
+            </div>
+
+            <div class="dash-panel glass">
+                <h3><i class="fa-solid fa-receipt"></i> Confirmed Bookings</h3>
+                <div id="owner-bookings-list"><p class="empty-state">No bookings yet.</p></div>
+            </div>
+
+            <div class="dash-panel glass portfolio-panel">
+                <h3><i class="fa-solid fa-images"></i> Venue Photo Gallery</h3>
+                <p class="panel-sub">Showcase your venue with real photos. Visible to all visitors.</p>
+                <div class="upload-drop-zone" id="own-drop-zone"
+                     onclick="document.getElementById('own-file-input').click()"
+                     ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event,'owner')">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>Drag & drop venue photos here</p>
+                    <span>or click to browse · JPG, PNG, WEBP · Max 5MB each</span>
+                </div>
+                <input type="file" id="own-file-input" multiple accept="image/jpeg,image/png,image/webp"
+                       style="display:none" onchange="handleFileSelect(event,'owner')">
+                <div class="upload-progress hidden" id="own-upload-progress">
+                    <div class="progress-bar"><div class="progress-fill" id="own-progress-fill"></div></div>
+                    <span id="own-progress-label">Uploading...</span>
+                </div>
+                <div class="portfolio-grid" id="own-portfolio-grid"></div>
+                <div class="portfolio-stats" id="own-portfolio-stats"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ══════════ VENUE BOOKING MODAL ══════════ -->
+    <div id="booking-modal" class="modal-overlay hidden">
+        <div class="modal-box glass">
+            <button class="modal-close" onclick="closeModal('booking-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="booking-modal-title">Book Venue</h2>
+            <p id="booking-modal-sub" class="modal-sub"></p>
+            <div class="booking-step">
+                <label class="avail-label">Select Date</label>
+                <input type="date" id="book-date" class="std-input" oninput="loadSlots()">
+            </div>
+            <div class="booking-step hidden" id="bstep-slots">
+                <label class="avail-label">Available Slots <span class="slot-note">(Each slot = 2 hrs)</span></label>
+                <div id="slot-grid" class="slot-grid"></div>
+                <div class="selected-slots-info" id="selected-slots-info"></div>
+            </div>
+            <div class="booking-step hidden" id="bstep-confirm">
+                <div class="booking-summary glass" id="booking-summary"></div>
+                <div class="escrow-info" style="margin-top:14px">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>20% deposited to escrow. Remaining paid on event day.</span>
+                </div>
+                <button class="btn-primary" onclick="confirmBooking()"><i class="fa-solid fa-check-circle"></i> Pay Deposit & Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ MEETING MODAL ══════════ -->
+    <div id="meeting-modal" class="modal-overlay hidden">
+        <div class="modal-box glass">
+            <button class="modal-close" onclick="closeModal('meeting-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="meeting-modal-title">Schedule Meeting</h2>
+            <p id="meeting-modal-sub" class="modal-sub"></p>
+            <div class="booking-step">
+                <label class="avail-label">Select Date</label>
+                <input type="date" id="meet-date" class="std-input" oninput="loadMeetSlots()">
+            </div>
+            <div class="booking-step hidden" id="mstep-slots">
+                <label class="avail-label">Available Slots</label>
+                <div id="meet-slot-grid" class="slot-grid"></div>
+            </div>
+            <div class="booking-step hidden" id="mstep-confirm">
+                <div class="booking-summary glass" id="meeting-summary"></div>
+                <div class="escrow-info" style="margin-top:12px">
+                    <i class="fa-solid fa-video"></i>
+                    <span>A video meeting link will be generated after booking.</span>
+                </div>
+                <button class="btn-primary" onclick="confirmMeeting()"><i class="fa-solid fa-calendar-plus"></i> Confirm Meeting</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ DETAIL MODAL ══════════ -->
+    <div id="detail-modal" class="modal-overlay hidden">
+        <div class="modal-box modal-detail glass">
+            <button class="modal-close" onclick="closeModal('detail-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div id="detail-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- ══════════ PROFILE SETUP MODAL ══════════ -->
+    <div id="profile-setup-modal" class="modal-overlay hidden">
+        <div class="modal-box glass" style="max-width:500px">
+            <button class="modal-close" onclick="closeModal('profile-setup-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="font-family:var(--font-display);font-size:28px;margin-bottom:6px">Complete Your Profile</h2>
+            <p class="modal-sub">Fill in your details to go live on the homepage.</p>
+            <input type="hidden" id="profile-setup-role">
+            <input type="text" id="pf-city" class="std-input" placeholder="Your city (e.g. Mumbai)">
+            <input type="text" id="pf-price" class="std-input" placeholder="Your price (e.g. ₹85,000 per event)">
+            <textarea id="pf-bio" class="std-input" rows="3" placeholder="Short bio about yourself..." style="resize:vertical;height:80px"></textarea>
+            <div id="pf-mgr-fields">
+                <input type="text" id="pf-speciality" class="std-input" placeholder="Speciality (e.g. Destination Weddings)">
+                <input type="number" id="pf-exp" class="std-input" placeholder="Years of experience">
+            </div>
+            <div id="pf-venue-fields" class="hidden">
+                <input type="text" id="pf-venue-name" class="std-input" placeholder="Venue Name (e.g. The Grand Palace)">
+                <input type="number" id="pf-capacity" class="std-input" placeholder="Guest capacity">
+                <input type="text" id="pf-venue-type" class="std-input" placeholder="Venue type (e.g. Palace Hotel, Beach Resort)">
+            </div>
+            <button class="btn-primary" onclick="saveProfileSetup()"><i class="fa-solid fa-rocket"></i> Publish Profile — Go Live!</button>
+            <p style="font-size:12px;color:var(--white-dim);text-align:center;margin-top:12px">You can update these details anytime from your dashboard.</p>
+        </div>
+    </div>
+
+    <!-- ══════════ PAYMENT MODAL (Demo / Razorpay fallback) ══════════ -->
+    <div id="demo-payment-modal" class="modal-overlay hidden">
+        <div class="modal-box glass" style="max-width:420px;text-align:center">
+            <button class="modal-close" onclick="closeModal('demo-payment-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div style="font-size:40px;margin-bottom:10px">💳</div>
+            <h2 style="font-family:var(--font-display);font-size:28px;margin-bottom:6px">Complete Payment</h2>
+            <p class="modal-sub" id="demo-pay-desc">Booking deposit</p>
+            <div style="font-size:34px;font-family:var(--font-display);color:var(--gold);margin:20px 0" id="demo-pay-amount">₹0</div>
+            <p style="font-size:12px;color:var(--white-dim);margin-bottom:20px">Choose your payment method</p>
+            <div style="display:flex;flex-direction:column;gap:10px">
+                <button class="btn-primary" onclick="window._demoPayConfirm('UPI')">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Pay via UPI
+                </button>
+                <button class="btn-primary" onclick="window._demoPayConfirm('Card')" style="background:rgba(255,255,255,0.08);color:var(--white);border:1px solid var(--border)">
+                    <i class="fa-solid fa-credit-card"></i> Pay via Card
+                </button>
+                <button class="btn-primary" onclick="window._demoPayConfirm('Net Banking')" style="background:rgba(255,255,255,0.08);color:var(--white);border:1px solid var(--border)">
+                    <i class="fa-solid fa-landmark"></i> Net Banking
+                </button>
+            </div>
+            <p style="font-size:11px;color:var(--white-dim);margin-top:16px">
+                <i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i>
+                Secured · 20% deposit held in escrow
+            </p>
+        </div>
+    </div>
+
+    <!-- ══════════ VIDEO CALL ══════════ -->
+    <div id="video-overlay" class="video-layer hidden">
+        <div class="video-box glass">
+            <div class="video-header">
+                <span id="call-title">Meeting in Progress</span>
+                <span class="call-timer" id="call-timer">00:00</span>
+            </div>
+            <div class="main-cam" id="main-cam-area">
+                <video id="remote-video" autoplay playsinline></video>
+                <div class="cam-placeholder" id="cam-placeholder">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <p>Waiting for other party...</p>
+                </div>
+                <video id="local-video" class="self-cam" autoplay muted playsinline></video>
+            </div>
+            <div class="call-controls">
+                <button class="ctrl-btn" id="btn-mic" onclick="toggleMic()"><i class="fa-solid fa-microphone"></i></button>
+                <button class="ctrl-btn" id="btn-cam" onclick="toggleCamera()"><i class="fa-solid fa-video"></i></button>
+                <button class="ctrl-btn" id="btn-screen" onclick="toggleScreen()"><i class="fa-solid fa-display"></i></button>
+                <button class="ctrl-btn btn-red" onclick="endCall()"><i class="fa-solid fa-phone-slash"></i></button>
+            </div>
+            <p class="call-note">Screen sharing available — show your portfolio or event plans live.</p>
+        </div>
+    </div>
+
+    <!-- ══════════ LIGHTBOX ══════════ -->
+    <div id="lightbox" class="lightbox-overlay hidden" onclick="closeLightbox(event)">
+        <div class="lightbox-box">
+            <button class="lightbox-close" onclick="document.getElementById('lightbox').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+            <button class="lightbox-prev" onclick="lightboxNav(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="lightbox-next" onclick="lightboxNav(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            <img id="lightbox-img" src="" alt="">
+            <div class="lightbox-footer">
+                <span id="lightbox-caption"></span>
+                <span id="lightbox-counter"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ CAPTION EDIT MODAL ══════════ -->
+    <div id="caption-modal" class="modal-overlay hidden">
+        <div class="modal-box glass" style="max-width:380px">
+            <button class="modal-close" onclick="closeModal('caption-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="font-size:22px;margin-bottom:16px">Edit Caption</h2>
+            <input type="text" id="caption-input" class="std-input" placeholder="Caption for this photo..." maxlength="120">
+            <div style="display:flex;gap:10px;margin-top:12px">
+                <button class="btn-primary" style="flex:2" onclick="saveCaption()"><i class="fa-solid fa-check"></i> Save</button>
+                <button class="btn-primary" style="flex:1;background:rgba(192,57,43,0.8)" onclick="deletePhoto()"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+            <input type="hidden" id="caption-photo-id">
+            <input type="hidden" id="caption-role-type">
+        </div>
+    </div>
+
+    <!-- ══════════ TOAST ══════════ -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
